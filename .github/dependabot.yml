@@ -1,3 +1,6 @@
+# Weekly dependency updates. Minor and patch updates arrive together in one
+# pull request; major versions come one at a time so each can be checked.
+# CI (.github/workflows/ci.yml) tests and builds every one of them.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -5,3 +8,17 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # typescript-eslint supports TypeScript only up to 6.0 for now.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Needs a newer Vite major first; upgrade Vite and the plugin together.
+      - dependency-name: "@vitejs/plugin-react"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
