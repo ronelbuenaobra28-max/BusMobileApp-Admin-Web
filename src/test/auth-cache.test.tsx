@@ -85,3 +85,20 @@ describe("cached API data between sign-ins", () => {
     expect(client.getQueryData(["partner", "me"])).toEqual({ operator_name: "Company A" });
   });
 });
+
+describe("session ending mid-use", () => {
+  it("signs out and explains why when the API reports 401", async () => {
+    const { SESSION_EXPIRED_EVENT } = await import("@/lib/errors");
+    const client = setup();
+    await waitFor(() => expect(auth?.profile?.user_id).toBe("company-a-staff"));
+    client.setQueryData(["partner", "overview"], { month_ticket_sales: 1 });
+
+    await act(async () => {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    });
+
+    await waitFor(() => expect(auth?.profile).toBeNull());
+    expect(auth?.notice).toMatch(/session has expired/);
+    expect(client.getQueryData(["partner", "overview"])).toBeUndefined();
+  });
+});

@@ -36,6 +36,7 @@ import {
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import { toast } from "sonner";
 import ListPageShell from "@/components/layout/ListPageShell";
+import { friendlyError } from "@/lib/errors";
 
 type OperatorLogoProps = {
   logoUrl: string | null | undefined;
@@ -266,8 +267,8 @@ export default function OperatorsPage() {
       setName("");
       setNameError("");
       clearLogo();
-    } catch {
-      toast.error("Failed to save operator");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't save operator"));
     } finally {
       setSubmitting(false);
     }
@@ -278,8 +279,8 @@ export default function OperatorsPage() {
     try {
       await deactivateOp.mutateAsync(deleteId);
       toast.success("Operator deactivated");
-    } catch {
-      toast.error("Failed to deactivate operator");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't deactivate operator"));
     } finally {
       setDeleteId(null);
     }
@@ -303,8 +304,8 @@ export default function OperatorsPage() {
     try {
       await updateOp.mutateAsync({ id: activateId, body: { active: "active" } });
       toast.success("Operator activated");
-    } catch {
-      toast.error("Failed to activate operator");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't activate operator"));
     } finally {
       setActivateId(null);
     }

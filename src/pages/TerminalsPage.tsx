@@ -28,6 +28,7 @@ import { useTerminals, useCreateTerminal, useUpdateTerminal, useDeleteTerminal, 
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import { toast } from "sonner";
 import ListPageShell from "@/components/layout/ListPageShell";
+import { friendlyError } from "@/lib/errors";
 
 const EMPTY_FORM = { name: "", address: "", city: "", lat: "", lng: "" };
 
@@ -124,8 +125,8 @@ export default function TerminalsPage() {
       }
       setDialogOpen(false);
       setEditing(null);
-    } catch {
-      toast.error("Failed to save terminal");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't save terminal"));
     } finally {
       setSubmitting(false);
     }
@@ -136,8 +137,8 @@ export default function TerminalsPage() {
     try {
       await deleteTerminal.mutateAsync(deleteId);
       toast.success("Terminal deleted");
-    } catch {
-      toast.error("Failed to delete terminal");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't delete terminal"));
     } finally {
       setDeleteId(null);
     }

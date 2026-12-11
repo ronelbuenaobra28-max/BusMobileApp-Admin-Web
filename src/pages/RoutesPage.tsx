@@ -29,6 +29,7 @@ import { useRoutes, useCreateRoute, useUpdateRoute, useDeleteRoute, useBulkDelet
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import { toast } from "sonner";
 import ListPageShell from "@/components/layout/ListPageShell";
+import { friendlyError } from "@/lib/errors";
 
 export default function RoutesPage() {
   const { data: routes, isLoading, error, refetch } = useRoutes();
@@ -127,8 +128,8 @@ export default function RoutesPage() {
       }
       setDialogOpen(false);
       setEditing(null);
-    } catch {
-      toast.error("Failed to save route");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't save route"));
     } finally {
       setSubmitting(false);
     }

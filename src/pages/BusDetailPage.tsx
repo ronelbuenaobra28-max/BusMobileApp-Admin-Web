@@ -3,13 +3,14 @@
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { PageHeader, Button, Card, Skeleton } from "@/components/ui";
+import { PageHeader, Button, Card, Skeleton, ErrorState } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
 import { useBuses, useRoutes, useTrips } from "@/lib/api-hooks";
 
 export default function BusDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: buses, isLoading: loadingBus } = useBuses();
+  const { data: buses, isLoading: loadingBus, error: loadError, refetch: reload } = useBuses();
   const { data: trips } = useTrips();
   const { data: routes } = useRoutes();
   const routeLabel = (routeId: string) => {
@@ -27,6 +28,19 @@ export default function BusDetailPage() {
         <Card>
           <Skeleton className="h-64 w-full" />
         </Card>
+      </div>
+    );
+  }
+
+  if (loadError && !bus) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Bus" description="Bus details" />
+        <ErrorState
+          title="Couldn't load this bus"
+          message={friendlyError(loadError, "The bus couldn't be loaded")}
+          onRetry={() => void reload()}
+        />
       </div>
     );
   }

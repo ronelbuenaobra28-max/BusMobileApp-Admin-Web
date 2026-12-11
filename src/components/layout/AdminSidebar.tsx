@@ -4,6 +4,8 @@ import { KeyRound, LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { useConsole } from "./console";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "sonner";
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { displayName, initials } from "./user-display";
 
@@ -16,9 +18,15 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
   const name = displayName(profile);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+    } catch {
+      // Signing out locally still ends the session in this browser.
+    }
+    toast.success("You're signed out");
     navigate("/login", { replace: true });
   };
 
@@ -100,7 +108,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <KeyRound className="h-4 w-4" />
           </button>
           <button
-            onClick={handleLogout}
+            onClick={() => setLogoutOpen(true)}
             title="Log out"
             aria-label="Log out"
             className="rounded-md p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -110,6 +118,15 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
       <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
+      <ConfirmDialog
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        title="Log out of SeatPass?"
+        description="You'll need to sign in again to use SeatPass on this computer."
+        confirmLabel="Log out"
+        variant="default"
+        onConfirm={handleLogout}
+      />
     </div>
   );
 }

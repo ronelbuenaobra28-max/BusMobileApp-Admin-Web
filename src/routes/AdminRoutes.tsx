@@ -24,6 +24,7 @@ import TerminalsPage from "@/pages/TerminalsPage";
 import PaymentReconciliationPage from "@/pages/PaymentReconciliationPage";
 import VerificationIdsPage from "@/pages/VerificationIdsPage";
 import EarningsPage from "@/pages/EarningsPage";
+import NotFoundPage from "@/pages/NotFoundPage";
 import PartnerOverviewPage from "@/pages/partner/PartnerOverviewPage";
 import PartnerBookingsPage from "@/pages/partner/PartnerBookingsPage";
 import PartnerSalesPage from "@/pages/partner/PartnerSalesPage";
@@ -93,6 +94,7 @@ function AdminRoutes() {
         <Route path="earnings" element={<EarningsPage />} />
         <Route path="payments/reconciliation" element={<PaymentReconciliationPage />} />
         <Route path="verification-ids" element={<VerificationIdsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route
         path="/partner"
@@ -107,6 +109,7 @@ function AdminRoutes() {
         <Route path="sales" element={<PartnerSalesPage />} />
         <Route path="trips" element={<PartnerTripsPage />} />
         <Route path="fleet" element={<PartnerFleetPage />} />
+        <Route path="*" element={<NotFoundPage home="/partner" />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

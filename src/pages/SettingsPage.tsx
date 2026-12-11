@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { PageHeader, Button, Input, Card, Skeleton } from "@/components/ui";
 import { toast } from "sonner";
 import { useSettings, useUpdateSetting } from "@/lib/api-hooks";
+import { friendlyError } from "@/lib/errors";
 
 type SettingValue = {
   booking_hold_minutes: number;
@@ -40,8 +41,8 @@ export default function SettingsPage() {
       const result = await updateSetting.mutateAsync({ key, value: String(parsed) });
       setValues((current) => ({ ...current, [key]: result.value }));
       toast.success("Setting saved");
-    } catch {
-      toast.error("Failed to save setting");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't save setting"));
     } finally {
       setSaving(false);
     }

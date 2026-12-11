@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { AlertCircle, BarChart3, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, Ticket } from "lucide-react";
+import { AlertCircle, BarChart3, Info, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, Ticket } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { homePathFor } from "@/lib/roles";
+import { signInErrorMessage } from "@/lib/errors";
 import { LoginCodeStep } from "@/components/auth/LoginCodeStep";
 
 const HIGHLIGHTS = [
@@ -17,7 +18,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function LoginPage() {
-  const { login, logout, profile, loginCode, initialized, loading } = useAuth();
+  const { login, logout, profile, loginCode, initialized, loading, notice, clearNotice } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -48,12 +49,17 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    clearNotice();
+    if (!email.trim() || !password) {
+      setError("Enter your email and password.");
+      return;
+    }
     setSubmitting(true);
     try {
       // Once the profile loads, the redirect above sends them to their console.
-      await login(email, password);
-    } catch {
-      setError("Invalid email or password");
+      await login(email.trim(), password);
+    } catch (err) {
+      setError(signInErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -109,6 +115,15 @@ export default function LoginPage() {
           <p className="mt-1.5 text-sm text-slate-600">Sign in with your SeatPass admin or bus company account.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            {!error && notice && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-900"
+              >
+                <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                {notice}
+              </div>
+            )}
             {error && (
               <div
                 role="alert"

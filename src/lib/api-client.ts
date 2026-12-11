@@ -1,8 +1,29 @@
 import { supabase } from "@/lib/supabase";
+import { NETWORK_ERROR_MESSAGE, SESSION_EXPIRED_EVENT } from "@/lib/errors";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+/** fetch, but a failure to reach the server becomes an Error with status 0
+ *  and a readable message instead of the browser's "Failed to fetch". */
+async function send(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    const error = new Error(NETWORK_ERROR_MESSAGE) as Error & { status: number };
+    error.status = 0;
+    throw error;
+  }
+}
+
+/** A signed-in request rejected as unauthenticated means the session ended
+ *  (expired, revoked or signed out elsewhere): let AuthContext handle it. */
+function noteUnauthorized(response: Response, token: string | null) {
+  if (response.status === 401 && token) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+}
 
 async function getAccessToken(): Promise<string | null> {
   const {
@@ -23,11 +44,12 @@ export async function apiFetch<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await send(`${API_BASE}${path}`, {
     method: options.method ?? "GET",
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
+  noteUnauthorized(response, token);
 
   if (response.status === 204) {
     return undefined as T;
@@ -56,11 +78,12 @@ export async function apiFetch<T>(
  */
 export async function apiFetchBlob(path: string): Promise<Blob> {
   const token = await getAccessToken();
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await send(`${API_BASE}${path}`, {
     method: "GET",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: "no-store",
   });
+  noteUnauthorized(response, token);
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
     const message =

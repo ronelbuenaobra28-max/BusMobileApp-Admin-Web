@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { useCreateOperatorStaff, useOperatorStaff, useRemoveOperatorStaff } from "@/lib/partner-hooks";
 import type { OperatorStaff, OperatorStaffCreated } from "@/types";
+import { friendlyError } from "@/lib/errors";
 
 const EMPTY = { first_name: "", last_name: "", email: "" };
 
@@ -82,7 +83,7 @@ export function OperatorStaffCard({ operatorId, operatorName }: { operatorId: st
       toast.success(`Removed ${removing.email ?? "the account"}`);
       setRemoving(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not remove the account.");
+      toast.error(friendlyError(err, "Couldn't remove the account"));
     }
   };
 

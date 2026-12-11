@@ -2,7 +2,8 @@
 
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { PageHeader, Button, Card, Skeleton } from "@/components/ui";
+import { PageHeader, Button, Card, Skeleton, ErrorState } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
 import { useRoutes, useTrips, useRouteGeometry } from "@/lib/api-hooks";
 import { RouteMap } from "@/components/map/RouteMap";
 import type { Stop } from "@/types";
@@ -10,7 +11,7 @@ import type { Stop } from "@/types";
 export default function RouteDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: routes, isLoading: loadingRoutes } = useRoutes();
+  const { data: routes, isLoading: loadingRoutes, error: loadError, refetch: reload } = useRoutes();
   const { data: trips } = useTrips();
   const { data: geometry, refetch: refetchGeometry } = useRouteGeometry(id || '');
 
@@ -24,6 +25,19 @@ export default function RouteDetailPage() {
         <Card>
           <Skeleton className="h-64 w-full" />
         </Card>
+      </div>
+    );
+  }
+
+  if (loadError && !route) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Route" description="Route details" />
+        <ErrorState
+          title="Couldn't load this route"
+          message={friendlyError(loadError, "The route couldn't be loaded")}
+          onRetry={() => void reload()}
+        />
       </div>
     );
   }

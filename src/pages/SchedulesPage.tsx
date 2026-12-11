@@ -35,6 +35,7 @@ import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import { toast } from "sonner";
 import ListPageShell from "@/components/layout/ListPageShell";
 import { checkTripNumbers, isoFromManilaInput } from "@/lib/trip-form";
+import { friendlyError } from "@/lib/errors";
 
 function formatDeparture(iso: string) {
   return new Date(iso).toLocaleString("en-PH", {
@@ -157,8 +158,8 @@ export default function SchedulesPage() {
         available_seats: "",
       });
       setErrors({});
-    } catch {
-      toast.error("Failed to schedule trip");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't schedule trip"));
     } finally {
       setSubmitting(false);
     }
@@ -170,8 +171,8 @@ export default function SchedulesPage() {
       await cancelTrip.mutateAsync(deleteId);
       toast.success("Trip cancelled");
       setDeleteId(null);
-    } catch {
-      toast.error("Failed to cancel trip");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't cancel trip"));
     }
   };
 

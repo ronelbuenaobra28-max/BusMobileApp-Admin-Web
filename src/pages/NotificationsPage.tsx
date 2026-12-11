@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminNotificationTest } from "@/lib/api-hooks";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 
 export default function NotificationsPage() {
   const test = useAdminNotificationTest();
@@ -23,8 +24,8 @@ export default function NotificationsPage() {
       } else {
         toast.error("Notification failed to send.");
       }
-    } catch {
-      toast.error("Failed to send test notification.");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't send test notification"));
     }
   };
 
