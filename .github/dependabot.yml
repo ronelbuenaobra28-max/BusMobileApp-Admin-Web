@@ -18,6 +18,18 @@ updates:
       # Needs a newer Vite major first; upgrade Vite and the plugin together.
       - dependency-name: "@vitejs/plugin-react"
         update-types: ["version-update:semver-major"]
+      # Tailwind 4 is a rewrite (new config and CSS setup): migrate on purpose.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      # React 19 needs its own upgrade pass (types, Radix, react-hook-form).
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
