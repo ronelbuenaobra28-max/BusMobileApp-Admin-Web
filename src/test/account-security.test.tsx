@@ -8,7 +8,7 @@ const logout = vi.fn(async () => {});
 
 vi.mock("@/lib/api-client", () => ({ api: { post: (...args: unknown[]) => post(...args) } }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ refreshProfile, logout }),
+  useAuth: () => ({ refreshProfile, logout, profile: { user_id: "u1", role: "admin", email: "Rina@SeatPass.ph" } }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -19,12 +19,26 @@ beforeEach(() => {
 });
 
 describe("password rule", () => {
-  it("matches the mobile sign-up rule", () => {
-    expect(passwordProblem("short1!")).toMatch(/8 characters/);
-    expect(passwordProblem("alllowercase1!")).toMatch(/uppercase/);
-    expect(passwordProblem("NoNumbers!!")).toMatch(/number/);
-    expect(passwordProblem("NoSymbols123")).toMatch(/symbol/);
-    expect(passwordProblem("Good-Passw0rd")).toBeNull();
+  it("matches the mobile sign-up rule: 12 to 72 characters, no composition rules", () => {
+    expect(passwordProblem("Sh0rt-Pass!")).toBe("Use at least 12 characters.");
+    expect(passwordProblem("a".repeat(73))).toBe("Use 72 characters or fewer.");
+    expect(passwordProblem("a".repeat(72))).toBeNull();
+    expect(passwordProblem("correct horse battery")).toBeNull();
+    expect(passwordProblem("alllowercaseletters")).toBeNull();
+  });
+
+  it("counts characters, not UTF-16 units", () => {
+    expect(passwordProblem("🚌".repeat(11))).toBe("Use at least 12 characters.");
+    expect(passwordProblem("🚌".repeat(12))).toBeNull();
+    expect(passwordProblem("🚌".repeat(72))).toBeNull();
+  });
+
+  it("rejects the account email, ignoring case", () => {
+    expect(passwordProblem("Rina.Cruz@seatpass.ph", "rina.cruz@SeatPass.ph")).toBe(
+      "Don't use your email as your password.",
+    );
+    expect(passwordProblem("rina.cruz@seatpass.ph-2026", "rina.cruz@seatpass.ph")).toBeNull();
+    expect(passwordProblem("rina.cruz@seatpass.ph", null)).toBeNull();
   });
 });
 
@@ -82,23 +96,40 @@ describe("change password dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save password" }));
   };
 
-  it("needs the current password and a strong new one", async () => {
+  it("needs the current password and a long enough new one", async () => {
     await renderDialog();
-    fill("", "Good-Passw0rd");
+    expect(screen.getByText("At least 12 characters. Longer is stronger; a short phrase works well.")).toBeInTheDocument();
+    fill("", "bus seats to baguio");
     expect(await screen.findByText("Enter your current password.")).toBeInTheDocument();
     fill("old-Passw0rd", "weakpass");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Use both lowercase and uppercase letters.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Use at least 12 characters.");
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("won't take the signed-in user's email as the new password", async () => {
+    await renderDialog();
+    fill("old-Passw0rd", "rina@seatpass.ph");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Don't use your email as your password.");
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("shows the backend's breached-password message", async () => {
+    post.mockRejectedValue(new Error("This password has appeared in a data breach. Choose a different one."));
+    await renderDialog();
+    fill("old-Passw0rd", "password1234");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This password has appeared in a data breach. Choose a different one.",
+    );
   });
 
   it("sends the current and new password to the backend", async () => {
     post.mockResolvedValue(undefined);
     const onChanged = await renderDialog();
-    fill("old-Passw0rd", "Good-Passw0rd");
+    fill("old-Passw0rd", "bus seats to baguio");
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/api/auth/change-password", {
         current_password: "old-Passw0rd",
-        new_password: "Good-Passw0rd",
+        new_password: "bus seats to baguio",
       }),
     );
     await waitFor(() => expect(onChanged).toHaveBeenCalled());

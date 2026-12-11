@@ -38,11 +38,10 @@ vi.mock("maplibre-gl", () => {
   }
   class MockNavigationControl {}
   return {
-    default: {
-      Map: MockMap,
-      Marker: MockMarker,
-      NavigationControl: MockNavigationControl,
-    },
+    Map: MockMap,
+    Marker: MockMarker,
+    NavigationControl: MockNavigationControl,
+    setWorkerUrl: () => {},
   };
 });
 

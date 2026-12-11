@@ -1,16 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useFormContext, type FieldValues } from "react-hook-form";
+import { useFormContext, type FieldValues, type Resolver } from "react-hook-form";
 import { FormProvider, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { cn } from "@/lib/utils";
 
+// Pass a resolver such as `zodResolver(schema)` from "@hookform/resolvers/zod".
 function Form<T extends FieldValues = FieldValues>({
   ...props
 }: React.ComponentProps<"form"> & {
-  resolver?: ReturnType<typeof zodResolver<z.ZodTypeAny>>;
+  resolver?: Resolver<T>;
 }) {
   const form = useForm<T>({
     ...(props.resolver ? { resolver: props.resolver } : {}),

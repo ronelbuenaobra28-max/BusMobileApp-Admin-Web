@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { passwordProblem } from "@/lib/password-rules";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ export function ChangePasswordDialog({
   forced?: boolean;
   onChanged?: () => void;
 }) {
+  const { profile } = useAuth();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -47,7 +49,7 @@ export function ChangePasswordDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = passwordProblem(password);
+    const problem = passwordProblem(password, profile?.email);
     if (!current) {
       setError(forced ? "Enter the temporary password you signed in with." : "Enter your current password.");
       return;
@@ -126,7 +128,6 @@ export function ChangePasswordDialog({
                 id="new-password"
                 type={show ? "text" : "password"}
                 autoComplete="new-password"
-                maxLength={72}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="pr-10"
@@ -142,7 +143,7 @@ export function ChangePasswordDialog({
               </button>
             </div>
             <p className="text-xs text-slate-500">
-              At least 8 characters, with uppercase and lowercase letters, a number and a symbol.
+              At least 12 characters. Longer is stronger; a short phrase works well.
             </p>
           </div>
           <div className="space-y-2">
@@ -151,7 +152,6 @@ export function ChangePasswordDialog({
               id="confirm-password"
               type={show ? "text" : "password"}
               autoComplete="new-password"
-              maxLength={72}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required

@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useMemo } from "react";
-import maplibregl from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { buildBoundingBox } from "@/lib/map-helpers";
 import type { Stop } from "@/types";
+
+// MapLibre 6 looks for its worker beside its own file, which isn't where Vite
+// puts it. Point it at the copy Vite emits (same origin, so the CSP's
+// worker-src 'self' covers it).
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 function RouteMap({
   stops,
@@ -100,7 +106,7 @@ function RouteMap({
     const map = new maplibregl.Map({
       container,
       style: "https://tiles.openfreemap.org/styles/liberty",
-      antialias: true,
+      canvasContextAttributes: { antialias: true },
       transformRequest: (url, resourceType) => {
         if (
           resourceType === "Tile" &&
@@ -144,9 +150,15 @@ function RouteMap({
         (canvas.getContext("webgl") as WebGLRenderingContext | null);
       console.log("[RouteMap] Canvas size:", canvas.width, canvas.height);
       console.log("[RouteMap] WebGL context:", gl ? "available" : "NOT available");
+      // Seed with the geometry already loaded; the data effect below only
+      // reaches the map once these sources exist.
+      const routeCoords = currentRouteGeometry?.coordinates ?? [];
       map.addSource("route-line", {
         type: "geojson",
-        data: { type: "FeatureCollection", features: [] },
+        data:
+          routeCoords.length >= 2
+            ? { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: routeCoords } }
+            : { type: "FeatureCollection", features: [] },
       });
 
       map.addLayer({
