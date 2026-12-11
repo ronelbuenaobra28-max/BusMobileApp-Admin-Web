@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { NETWORK_ERROR_MESSAGE, SESSION_EXPIRED_EVENT } from "@/lib/errors";
 
 export type UserRole = "admin" | "operator" | "passenger" | "driver" | "unknown";
 
@@ -23,10 +24,16 @@ interface AuthContextValue {
   loginCode: PendingLoginCode | null;
   initialized: boolean;
   loading: boolean;
+  /** Why the user was signed out or couldn't be signed in (shown on the
+   *  login page), e.g. an expired session or no connection. */
+  notice: string | null;
+  clearNotice: () => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
+
+const SESSION_EXPIRED_NOTICE = "Your session has expired. Please sign in again.";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -41,6 +48,7 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<AdminProfile | null>(null);
   const [loginCode, setLoginCode] = useState<PendingLoginCode | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(true);
   const queryClient = useQueryClient();
@@ -88,9 +96,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         );
         return;
       }
+      if (response.status === 401) {
+        // The stored session is no longer valid (expired or revoked).
+        setProfile(null);
+        setLoginCode(null);
+        setNotice(SESSION_EXPIRED_NOTICE);
+        await supabase.auth.signOut();
+        return;
+      }
       if (!response.ok) {
         setProfile(null);
         setLoginCode(null);
+        setNotice("SeatPass couldn't load your account right now. Please try again in a moment.");
         return;
       }
       const data = (await response.json()) as {
@@ -110,7 +127,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         last_name: data.last_name,
       });
     } catch {
-      if (isLatest()) setProfile(null);
+      if (isLatest()) {
+        setProfile(null);
+        setNotice(NETWORK_ERROR_MESSAGE);
+      }
     } finally {
       if (isLatest()) {
         setLoading(false);
@@ -129,21 +149,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       void refreshProfile();
     });
 
+    // apiFetch reports a 401 on any request: the session ended mid-use.
+    const onSessionExpired = () => {
+      void logout().then(() => setNotice(SESSION_EXPIRED_NOTICE));
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+
     return () => {
       subscription.unsubscribe();
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
     };
     // Subscribe once. The helpers only use refs, setters and the query client.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Doesn't touch `loading`: that flag puts the whole app on its loading
+  // screen, which would unmount the login form and lose its error message.
+  // The form shows its own busy state; success loads the profile via
+  // onAuthStateChange.
   const login = async (email: string, password: string) => {
-    setLoading(true);
+    setNotice(null);
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     if (error) {
-      setLoading(false);
       throw error;
     }
   };
@@ -158,7 +188,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ profile, loginCode, initialized, loading, login, logout, refreshProfile }}>
+    <AuthContext.Provider
+      value={{
+        profile,
+        loginCode,
+        initialized,
+        loading,
+        notice,
+        clearNotice: () => setNotice(null),
+        login,
+        logout,
+        refreshProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

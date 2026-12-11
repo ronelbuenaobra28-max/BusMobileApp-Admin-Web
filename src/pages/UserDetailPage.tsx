@@ -2,7 +2,8 @@
 
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { PageHeader, Button, Card, Skeleton } from "@/components/ui";
+import { PageHeader, Button, Card, Skeleton, ErrorState } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
 import { useUser } from "@/lib/api-hooks";
 
 const VERIFICATION_BADGE: Record<string, { className: string; label: string }> = {
@@ -21,7 +22,7 @@ const ROLE_BADGE: Record<string, { className: string }> = {
 export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: user, isLoading, error } = useUser(id ?? "");
+  const { data: user, isLoading, error, refetch } = useUser(id ?? "");
 
   if (isLoading) {
     return (
@@ -30,6 +31,20 @@ export default function UserDetailPage() {
         <Card>
           <Skeleton className="h-64 w-full" />
         </Card>
+      </div>
+    );
+  }
+
+  // A 404 means there's no such user; anything else is a loading problem.
+  if (error && (error as Error & { status?: number }).status !== 404) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="User" description="User account details" />
+        <ErrorState
+          title="Couldn't load this user"
+          message={friendlyError(error, "The user couldn't be loaded")}
+          onRetry={() => void refetch()}
+        />
       </div>
     );
   }

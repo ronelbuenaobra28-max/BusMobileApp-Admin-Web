@@ -78,6 +78,26 @@ tile was everything passengers paid, so it now reads "Collected from
 passengers". The date range controls are shared with the partner Sales page
 (`RangeControls` + `useSalesRange` in `src/components/partner/`).
 
+## Errors and confirmations (2026-12-11)
+
+- **Failed actions:** `toast.error(friendlyError(err, "Couldn't save bus"))`
+  (`src/lib/errors.ts`). It keeps the server's reason for rejected changes
+  and explains network, permission, rate-limit and server problems. Never a
+  bare "Failed to ...".
+- **Failed loads:** `ErrorState` with a Retry button, worded with
+  `friendlyError`. Detail pages tell "couldn't load" apart from "not found".
+- **Sign-in:** `signInErrorMessage` maps Supabase error codes. Wrong email
+  and wrong password share one message on purpose.
+- **Session ended:** `apiFetch` fires `seatpass:session-expired` on a 401;
+  `AuthContext` signs out and the login page shows why (`notice`).
+- **Confirmations:** destructive or session-ending actions (log out, cancel,
+  delete, remove) go through `ConfirmDialog`. It stays open, showing
+  "Please wait...", until the action finishes, and stays open if it fails.
+- **Safety nets:** `ErrorBoundary` (crash screen per page and for the whole
+  app), `NotFoundPage` for unknown addresses, `OfflineBanner` in the shell.
+- `login()` must not set the global `loading` flag: that swaps the app for
+  the loading screen and loses the login form's error.
+
 ## Next candidates
 
 - Show operator logos in the Operators and Buses tables.

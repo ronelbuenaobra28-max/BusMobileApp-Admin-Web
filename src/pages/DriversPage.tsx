@@ -36,6 +36,7 @@ import {
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import { toast } from "sonner";
 import ListPageShell from "@/components/layout/ListPageShell";
+import { friendlyError } from "@/lib/errors";
 
 export default function DriversPage() {
   const { data: drivers, isLoading, error } = useDrivers();
@@ -112,8 +113,8 @@ export default function DriversPage() {
       await removeDriver.mutateAsync(deleteId);
       toast.success("Driver deactivated");
       setDeleteId(null);
-    } catch {
-      toast.error("Failed to deactivate driver");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't deactivate driver"));
     }
   };
 

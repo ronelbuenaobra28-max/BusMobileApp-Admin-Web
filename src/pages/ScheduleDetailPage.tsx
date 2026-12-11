@@ -8,6 +8,7 @@ import { PageHeader, Button, Card, Skeleton, Input, ConfirmDialog } from "@/comp
 import { useTrip, useUpdateTrip, useCancelTrip, useRoutes, useDrivers, useBuses } from "@/lib/api-hooks";
 import { checkTripNumbers, isoFromManilaInput, manilaInputFromIso, type TripNumberErrors } from "@/lib/trip-form";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 
 export default function ScheduleDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -106,8 +107,8 @@ export default function ScheduleDetailPage() {
       await updateTrip.mutateAsync({ id: trip.id, body });
       toast.success("Trip updated");
       setEditing(false);
-    } catch {
-      toast.error("Failed to update trip");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't update trip"));
     } finally {
       setSubmitting(false);
     }
@@ -119,8 +120,8 @@ export default function ScheduleDetailPage() {
       await cancelTrip.mutateAsync(deleteId);
       toast.success("Trip cancelled");
       setDeleteId(null);
-    } catch {
-      toast.error("Failed to cancel trip");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't cancel trip"));
     }
   };
 

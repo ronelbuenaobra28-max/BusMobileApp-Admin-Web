@@ -4,14 +4,15 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
-import { PageHeader, Button, Card, Skeleton } from "@/components/ui";
+import { PageHeader, Button, Card, Skeleton, ErrorState } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
 import { useOperators, useBuses, useRoutes, useTrips } from "@/lib/api-hooks";
 import { OperatorStaffCard } from "@/components/operators/OperatorStaffCard";
 
 export default function OperatorDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: operators, isLoading: loadingOp } = useOperators();
+  const { data: operators, isLoading: loadingOp, error: loadError, refetch: reload } = useOperators();
   const { data: buses } = useBuses();
   const { data: routes } = useRoutes();
   const { data: trips } = useTrips();
@@ -45,6 +46,19 @@ export default function OperatorDetailPage() {
         <Card>
           <Skeleton className="h-64 w-full" />
         </Card>
+      </div>
+    );
+  }
+
+  if (loadError && !operator) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Operator" description="Operator details" />
+        <ErrorState
+          title="Couldn't load this operator"
+          message={friendlyError(loadError, "The operator couldn't be loaded")}
+          onRetry={() => void reload()}
+        />
       </div>
     );
   }

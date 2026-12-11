@@ -49,6 +49,7 @@ import {
 } from "@/lib/seat-layout-preview";
 import { toast } from "sonner";
 import ListPageShell from "@/components/layout/ListPageShell";
+import { friendlyError } from "@/lib/errors";
 
 const BUS_STATUSES = [
   { value: "active", label: "Active" },
@@ -159,7 +160,7 @@ export default function BusesPage() {
       if (isBusConflict(error)) {
         toast.error(conflictMessage(error));
       } else {
-        toast.error("Failed to save bus");
+        toast.error(friendlyError(error, "Couldn't save bus"));
       }
     } finally {
       setSubmitting(false);
@@ -171,8 +172,8 @@ export default function BusesPage() {
     try {
       await retireBus.mutateAsync(retireId);
       toast.success("Bus retired");
-    } catch {
-      toast.error("Failed to retire bus");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't retire bus"));
     } finally {
       setRetireId(null);
     }

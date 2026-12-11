@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader, Button, Card, Skeleton } from "@/components/ui";
 import { useDrivers, useRoutes, useTrips, useRemoveDriver } from "@/lib/api-hooks";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 
 export default function DriverDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -51,8 +52,8 @@ export default function DriverDetailPage() {
       await removeDriver.mutateAsync(driver.id);
       toast.success("Driver deactivated");
       navigate("/drivers");
-    } catch {
-      toast.error("Failed to deactivate driver");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't deactivate driver"));
     }
   };
 
