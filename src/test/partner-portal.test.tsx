@@ -68,7 +68,7 @@ vi.mock("@/lib/partner-hooks", () => ({
 
 // Route tests import every page; the map pages pull in MapLibre, which needs
 // browser APIs jsdom lacks.
-vi.mock("maplibre-gl", () => ({ default: {} }));
+vi.mock("maplibre-gl", () => ({ setWorkerUrl: () => {} }));
 
 // Keep route tests about routing: every page is a labelled stub.
 vi.mock("@/components/layout/AdminLayout", async () => {
