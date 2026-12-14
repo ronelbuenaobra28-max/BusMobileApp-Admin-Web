@@ -86,6 +86,75 @@ describe("cached API data between sign-ins", () => {
   });
 });
 
+describe("authenticator-app step", () => {
+  it("asks for two-factor when /me says mfa_required", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith("/api/auth/me")) {
+        return new Response(JSON.stringify({ detail: { code: "mfa_required", message: "Two-factor needed" } }), {
+          status: 403,
+        });
+      }
+      if (url.endsWith("/api/auth/mfa/status")) {
+        return new Response(JSON.stringify({ required: true, verified: false, enrolled: true }), { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    setup();
+
+    await waitFor(() => expect(auth?.mfa).toEqual({ enrolled: true }));
+    expect(auth?.profile).toBeNull();
+    expect(auth?.loginCode).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/auth\/mfa\/status$/), {
+      headers: { Authorization: "Bearer t-company-a-staff" },
+    });
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringMatching(/login-code/), expect.anything());
+
+    await act(() => auth!.logout());
+    expect(auth?.mfa).toBeNull();
+  });
+
+  it("keeps the emailed code flow for the other 403", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.endsWith("/api/auth/me")
+          ? new Response(JSON.stringify({ detail: "Sign-in verification code required" }), { status: 403 })
+          : new Response(JSON.stringify({ required: true, verified: false, email_hint: "o***@victory.ph" }), {
+              status: 200,
+            }),
+      ),
+    );
+    setup();
+
+    await waitFor(() => expect(auth?.loginCode).toEqual({ emailHint: "o***@victory.ph" }));
+    expect(auth?.mfa).toBeNull();
+  });
+
+  it("clears the step once the session passes two-factor", async () => {
+    let aal2 = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.endsWith("/api/auth/me")) {
+          return aal2
+            ? new Response(JSON.stringify({ id: "company-a-staff", role: "operator" }), { status: 200 })
+            : new Response(JSON.stringify({ detail: { code: "mfa_required", message: "x" } }), { status: 403 });
+        }
+        return new Response(JSON.stringify({ required: true, verified: false, enrolled: false }), { status: 200 });
+      }),
+    );
+    setup();
+    await waitFor(() => expect(auth?.mfa).toEqual({ enrolled: false }));
+
+    aal2 = true;
+    act(() => authListener?.("MFA_CHALLENGE_VERIFIED", asUser("company-a-staff")));
+
+    await waitFor(() => expect(auth?.profile?.user_id).toBe("company-a-staff"));
+    expect(auth?.mfa).toBeNull();
+  });
+});
+
 describe("session ending mid-use", () => {
   it("signs out and explains why when the API reports 401", async () => {
     const { SESSION_EXPIRED_EVENT } = await import("@/lib/errors");

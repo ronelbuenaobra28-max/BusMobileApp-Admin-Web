@@ -107,6 +107,14 @@ export function useRemoveOperatorStaff(operatorId: string) {
   });
 }
 
+/** Admin: removes a staff (admin or operator) account's authenticator app,
+ *  so they set up a new one at their next sign-in. */
+export function useResetStaffMfa() {
+  return useMutation({
+    mutationFn: (userId: string) => api.post<{ removed: number }>(`/api/admin/users/${userId}/mfa/reset`, {}),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Admin: SeatPass earnings across every company
 // ---------------------------------------------------------------------------

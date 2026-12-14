@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { homePathFor } from "@/lib/roles";
 import { signInErrorMessage } from "@/lib/errors";
 import { LoginCodeStep } from "@/components/auth/LoginCodeStep";
+import { TwoFactorStep } from "@/components/auth/TwoFactorStep";
 
 const HIGHLIGHTS = [
   { icon: BarChart3, text: "Live reservations, revenue and fleet status" },
@@ -18,7 +19,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function LoginPage() {
-  const { login, logout, profile, loginCode, initialized, loading, notice, clearNotice } = useAuth();
+  const { login, logout, profile, loginCode, mfa, initialized, loading, notice, clearNotice } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -107,7 +108,9 @@ export default function LoginPage() {
             <img src="/seatpass-mark.png" alt="" className="h-10 w-10 rounded-xl" />
             <span className="text-lg font-semibold text-slate-900">SeatPass Admin</span>
           </div>
-          {loginCode ? (
+          {mfa ? (
+            <TwoFactorStep enrolled={mfa.enrolled} />
+          ) : loginCode ? (
             <LoginCodeStep emailHint={loginCode.emailHint} />
           ) : (
           <>

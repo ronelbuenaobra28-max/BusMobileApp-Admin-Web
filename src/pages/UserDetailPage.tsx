@@ -1,10 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+import { ArrowLeft, ShieldOff } from "lucide-react";
 import { PageHeader, Button, Card, Skeleton, ErrorState } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { friendlyError } from "@/lib/errors";
 import { useUser } from "@/lib/api-hooks";
+import { useResetStaffMfa } from "@/lib/partner-hooks";
+
+/** Roles that sign in with an authenticator app (two-factor). */
+const STAFF_ROLES = new Set(["admin", "operator"]);
 
 const VERIFICATION_BADGE: Record<string, { className: string; label: string }> = {
   none: { className: "border-transparent bg-slate-100 text-slate-700", label: "Unverified" },
@@ -23,6 +30,8 @@ export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: user, isLoading, error, refetch } = useUser(id ?? "");
+  const resetMfa = useResetStaffMfa();
+  const [confirmReset, setConfirmReset] = useState(false);
 
   if (isLoading) {
     return (
@@ -66,6 +75,17 @@ export default function UserDetailPage() {
   const vBadge = VERIFICATION_BADGE[user.verification_status || "none"] ?? VERIFICATION_BADGE.none;
   const rBadge = ROLE_BADGE[user.role] ?? { className: "border-transparent bg-slate-100 text-slate-700" };
 
+  // Throws on failure so ConfirmDialog stays open for another try.
+  const handleResetMfa = async () => {
+    try {
+      await resetMfa.mutateAsync(user.id);
+      toast.success("Two-factor reset");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't reset two-factor"));
+      throw err;
+    }
+  };
+
   const formatDate = (value: string | null) => {
     if (!value) return "—";
     const date = new Date(value);
@@ -86,10 +106,27 @@ export default function UserDetailPage() {
           </span>
         }
         action={
-          <Button variant="outline" onClick={() => navigate("/users")}>
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {STAFF_ROLES.has(user.role) && (
+              <Button variant="outline" onClick={() => setConfirmReset(true)}>
+                <ShieldOff className="mr-2 h-4 w-4" /> Reset two-factor
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => navigate("/users")}>
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back
+            </Button>
+          </div>
         }
+      />
+
+      <ConfirmDialog
+        open={confirmReset}
+        onOpenChange={setConfirmReset}
+        title={`Reset two-factor for ${user.email}?`}
+        description="They'll set up their authenticator app again the next time they sign in."
+        confirmLabel="Reset two-factor"
+        loading={resetMfa.isPending}
+        onConfirm={handleResetMfa}
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

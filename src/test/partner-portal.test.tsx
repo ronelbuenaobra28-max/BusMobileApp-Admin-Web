@@ -24,6 +24,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 
 const createStaff = vi.fn();
 const removeStaff = vi.fn();
+const resetStaffMfa = vi.fn();
 let staffList: { user_id: string; email: string; first_name: string; last_name: string; created_at: string }[] = [];
 
 vi.mock("@/lib/partner-hooks", () => ({
@@ -64,6 +65,7 @@ vi.mock("@/lib/partner-hooks", () => ({
   useOperatorStaff: () => ({ data: staffList, isLoading: false, error: null }),
   useCreateOperatorStaff: () => ({ mutateAsync: createStaff, isPending: false }),
   useRemoveOperatorStaff: () => ({ mutateAsync: removeStaff, isPending: false }),
+  useResetStaffMfa: () => ({ mutateAsync: resetStaffMfa, isPending: false }),
 }));
 
 // Route tests import every page; the map pages pull in MapLibre, which needs
@@ -227,5 +229,20 @@ describe("Operator staff card", () => {
     expect(removeStaff).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole("button", { name: "Remove account" }));
     await waitFor(() => expect(removeStaff).toHaveBeenCalledWith("s1"));
+  });
+
+  it("asks before resetting a staff member's two-factor", async () => {
+    staffList = [
+      { user_id: "s1", email: "ops@victory.ph", first_name: "Vic", last_name: "Staff", created_at: "2026-10-23T00:00:00Z" },
+    ];
+    resetStaffMfa.mockResolvedValue({ removed: 1 });
+    const { OperatorStaffCard } = await import("@/components/operators/OperatorStaffCard");
+    render(<OperatorStaffCard operatorId="op1" operatorName="Victory Liner" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset two-factor for ops@victory.ph" }));
+    expect(await screen.findByText("Reset two-factor for ops@victory.ph?")).toBeInTheDocument();
+    expect(resetStaffMfa).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Reset two-factor" }));
+    await waitFor(() => expect(resetStaffMfa).toHaveBeenCalledWith("s1"));
   });
 });

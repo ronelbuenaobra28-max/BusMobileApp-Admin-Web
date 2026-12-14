@@ -84,3 +84,36 @@ export function signInErrorMessage(err: unknown): string {
   }
   return "Incorrect email or password. Check both and try again.";
 }
+
+export const MFA_WRONG_CODE_MESSAGE =
+  "That code didn't work. Check the time on your phone is set automatically, then try the newest code.";
+
+/** What to tell someone whose authenticator-app (TOTP) step failed. Supabase
+ *  reports a wrong or stale code as `mfa_verification_failed` (or an expired
+ *  challenge), and too many tries as a 429 / rate-limit code. */
+export function mfaErrorMessage(err: unknown): string {
+  const e = (typeof err === "object" && err !== null ? err : {}) as {
+    code?: string;
+    status?: number;
+    name?: string;
+    message?: string;
+  };
+  if (e.name === "AuthRetryableFetchError" || e.status === 0 || err instanceof TypeError) {
+    return NETWORK_ERROR_MESSAGE;
+  }
+  if (
+    e.status === 429 ||
+    e.code === "over_request_rate_limit" ||
+    (typeof e.code === "string" && /^mfa_.*rate_limit/.test(e.code))
+  ) {
+    return "Too many attempts. Wait a minute, then try the newest code from your app.";
+  }
+  if (
+    e.code === "mfa_verification_failed" ||
+    e.code === "mfa_challenge_expired" ||
+    /invalid totp/i.test(e.message ?? "")
+  ) {
+    return MFA_WRONG_CODE_MESSAGE;
+  }
+  return e.message || "Two-factor sign-in didn't work. Please try again.";
+}
