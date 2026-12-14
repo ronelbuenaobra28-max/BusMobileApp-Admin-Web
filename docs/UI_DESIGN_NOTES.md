@@ -97,6 +97,15 @@ passengers". The date range controls are shared with the partner Sales page
   app), `NotFoundPage` for unknown addresses, `OfflineBanner` in the shell.
 - `login()` must not set the global `loading` flag: that swaps the app for
   the loading screen and loses the login form's error.
+- **Two-factor (TOTP):** when the backend enforces it, admin and operator
+  calls return 403 `detail.code = "mfa_required"`; `AuthContext` then sets
+  `mfa` (from `/api/auth/mfa/status`) and the login page shows
+  `TwoFactorStep` instead of the form (it wins over the emailed code). It
+  sets up an authenticator (QR + setup key) or asks for its code through
+  Supabase MFA; failures use `mfaErrorMessage`. Admins remove a lost
+  authenticator with "Reset two-factor" (user detail page, staff card),
+  behind `ConfirmDialog`. The QR is an SVG data URL, so CSP `img-src`
+  needs `data:`.
 
 ## Next candidates
 

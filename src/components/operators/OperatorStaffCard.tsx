@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, KeyRound, Loader2, Trash2, UserPlus, Users } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, ShieldOff, Trash2, UserPlus, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCreateOperatorStaff, useOperatorStaff, useRemoveOperatorStaff } from "@/lib/partner-hooks";
+import { useCreateOperatorStaff, useOperatorStaff, useRemoveOperatorStaff, useResetStaffMfa } from "@/lib/partner-hooks";
 import type { OperatorStaff, OperatorStaffCreated } from "@/types";
 import { friendlyError } from "@/lib/errors";
 
@@ -27,12 +27,14 @@ export function OperatorStaffCard({ operatorId, operatorName }: { operatorId: st
   const { data: staff, isLoading, error } = useOperatorStaff(operatorId);
   const create = useCreateOperatorStaff(operatorId);
   const remove = useRemoveOperatorStaff(operatorId);
+  const resetMfa = useResetStaffMfa();
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [formError, setFormError] = useState<string | null>(null);
   const [created, setCreated] = useState<OperatorStaffCreated | null>(null);
   const [copied, setCopied] = useState(false);
   const [removing, setRemoving] = useState<OperatorStaff | null>(null);
+  const [resetting, setResetting] = useState<OperatorStaff | null>(null);
 
   const loginUrl = `${window.location.origin}/login`;
 
@@ -87,6 +89,18 @@ export function OperatorStaffCard({ operatorId, operatorName }: { operatorId: st
     }
   };
 
+  // Throws on failure so ConfirmDialog stays open for another try.
+  const handleResetMfa = async () => {
+    if (!resetting) return;
+    try {
+      await resetMfa.mutateAsync(resetting.user_id);
+      toast.success("Two-factor reset");
+    } catch (err) {
+      toast.error(friendlyError(err, "Couldn't reset two-factor"));
+      throw err;
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
@@ -123,15 +137,25 @@ export function OperatorStaffCard({ operatorId, operatorName }: { operatorId: st
                     {s.email} · added {new Date(s.created_at).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-red-700 hover:bg-red-50 hover:text-red-800"
-                  onClick={() => setRemoving(s)}
-                  aria-label={`Remove ${s.email}`}
-                >
-                  <Trash2 className="mr-1.5 h-4 w-4" /> Remove
-                </Button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setResetting(s)}
+                    aria-label={`Reset two-factor for ${s.email}`}
+                  >
+                    <ShieldOff className="mr-1.5 h-4 w-4" /> Reset two-factor
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-700 hover:bg-red-50 hover:text-red-800"
+                    onClick={() => setRemoving(s)}
+                    aria-label={`Remove ${s.email}`}
+                  >
+                    <Trash2 className="mr-1.5 h-4 w-4" /> Remove
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
@@ -244,6 +268,16 @@ export function OperatorStaffCard({ operatorId, operatorName }: { operatorId: st
         confirmLabel="Remove account"
         loading={remove.isPending}
         onConfirm={handleRemove}
+      />
+
+      <ConfirmDialog
+        open={!!resetting}
+        onOpenChange={(open) => !open && setResetting(null)}
+        title={`Reset two-factor for ${resetting?.email ?? "this account"}?`}
+        description="They'll set up their authenticator app again the next time they sign in."
+        confirmLabel="Reset two-factor"
+        loading={resetMfa.isPending}
+        onConfirm={handleResetMfa}
       />
     </Card>
   );

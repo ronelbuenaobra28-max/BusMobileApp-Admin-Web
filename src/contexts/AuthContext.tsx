@@ -19,9 +19,17 @@ export interface PendingLoginCode {
   emailHint: string | null;
 }
 
+/** Signed in with a password, but this staff account must also pass the
+ *  authenticator-app (TOTP) step before the API will accept the session.
+ *  `enrolled` says whether they already set up an authenticator. */
+export interface PendingMfa {
+  enrolled: boolean;
+}
+
 interface AuthContextValue {
   profile: AdminProfile | null;
   loginCode: PendingLoginCode | null;
+  mfa: PendingMfa | null;
   initialized: boolean;
   loading: boolean;
   /** Why the user was signed out or couldn't be signed in (shown on the
@@ -48,6 +56,7 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<AdminProfile | null>(null);
   const [loginCode, setLoginCode] = useState<PendingLoginCode | null>(null);
+  const [mfa, setMfa] = useState<PendingMfa | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -78,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!session) {
         setProfile(null);
         setLoginCode(null);
+        setMfa(null);
         return;
       }
       const base = import.meta.env.VITE_API_BASE_URL || "";
@@ -85,12 +95,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch(`${base}/api/auth/me`, { headers });
       if (!isLatest()) return;
       if (response.status === 403) {
+        const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+        if (!isLatest()) return;
+        const detail = body?.detail;
+        if (typeof detail === "object" && detail !== null && (detail as { code?: unknown }).code === "mfa_required") {
+          // Staff account: the authenticator-app step is missing.
+          const mfaStatus = await fetch(`${base}/api/auth/mfa/status`, { headers })
+            .then((r) => (r.ok ? (r.json() as Promise<{ required: boolean; verified: boolean; enrolled: boolean }>) : null))
+            .catch(() => null);
+          if (!isLatest()) return;
+          setProfile(null);
+          setLoginCode(null);
+          // If the status call failed, still ask for the step: the screen
+          // checks Supabase for an existing authenticator either way.
+          setMfa({ enrolled: Boolean(mfaStatus?.enrolled) });
+          return;
+        }
         // Maybe only the emailed sign-in code is missing for this session.
         const codeStatus = await fetch(`${base}/api/auth/login-code/status`, { headers })
           .then((r) => (r.ok ? (r.json() as Promise<{ required: boolean; verified: boolean; email_hint?: string | null }>) : null))
           .catch(() => null);
         if (!isLatest()) return;
         setProfile(null);
+        setMfa(null);
         setLoginCode(
           codeStatus?.required && !codeStatus.verified ? { emailHint: codeStatus.email_hint ?? null } : null,
         );
@@ -100,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // The stored session is no longer valid (expired or revoked).
         setProfile(null);
         setLoginCode(null);
+        setMfa(null);
         setNotice(SESSION_EXPIRED_NOTICE);
         await supabase.auth.signOut();
         return;
@@ -107,6 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!response.ok) {
         setProfile(null);
         setLoginCode(null);
+        setMfa(null);
         setNotice("SeatPass couldn't load your account right now. Please try again in a moment.");
         return;
       }
@@ -119,6 +148,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
       if (!isLatest()) return;
       setLoginCode(null);
+      setMfa(null);
       setProfile({
         user_id: data.id,
         role: (data.role as UserRole) ?? "unknown",
@@ -184,6 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     resetCacheFor(null);
     setProfile(null);
     setLoginCode(null);
+    setMfa(null);
     setLoading(false);
   };
 
@@ -192,6 +223,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         profile,
         loginCode,
+        mfa,
         initialized,
         loading,
         notice,
