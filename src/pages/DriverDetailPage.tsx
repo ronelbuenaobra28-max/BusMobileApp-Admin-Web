@@ -1,9 +1,11 @@
 "use client";
 
 import { StatusBadge } from "@/components/ui/status-badge";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader, Button, Card, Skeleton } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useDrivers, useRoutes, useTrips, useRemoveDriver } from "@/lib/api-hooks";
 import { toast } from "sonner";
 import { friendlyError } from "@/lib/errors";
@@ -11,6 +13,7 @@ import { friendlyError } from "@/lib/errors";
 export default function DriverDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [confirmingDeactivate, setConfirmingDeactivate] = useState(false);
   const { data: drivers, isLoading: loadingDrivers } = useDrivers();
   const { data: trips } = useTrips();
   const { data: routes } = useRoutes();
@@ -47,6 +50,7 @@ export default function DriverDetailPage() {
     );
   }
 
+  // Throws on failure so ConfirmDialog stays open for another try.
   const handleDeactivate = async () => {
     try {
       await removeDriver.mutateAsync(driver.id);
@@ -54,6 +58,7 @@ export default function DriverDetailPage() {
       navigate("/drivers");
     } catch (err) {
       toast.error(friendlyError(err, "Couldn't deactivate driver"));
+      throw err;
     }
   };
 
@@ -70,7 +75,7 @@ export default function DriverDetailPage() {
               <ArrowLeft className="mr-2 h-4 w-4" /> Back
             </Button>
             {driver.status !== "off_duty" && (
-              <Button variant="destructive" onClick={handleDeactivate}>
+              <Button variant="destructive" onClick={() => setConfirmingDeactivate(true)}>
                 Deactivate
               </Button>
             )}
@@ -134,6 +139,15 @@ export default function DriverDetailPage() {
           )}
         </div>
       </Card>
+
+      <ConfirmDialog
+        open={confirmingDeactivate}
+        onOpenChange={setConfirmingDeactivate}
+        title="Deactivate this driver?"
+        description={`${driver.full_name} will be set off duty. They can't start trips or board passengers until an admin makes them available again.`}
+        confirmLabel="Deactivate"
+        onConfirm={handleDeactivate}
+      />
     </div>
   );
 }
