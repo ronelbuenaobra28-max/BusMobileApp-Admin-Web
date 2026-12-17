@@ -17,7 +17,9 @@ export default function PartnerLayout() {
         open={!!me?.must_change_password}
         onOpenChange={() => {}}
         forced
-        onChanged={() => void queryClient.invalidateQueries({ queryKey: ["partner", "me"] })}
+        // Partner data requests are refused until the password is changed;
+        // reload all of them afterwards.
+        onChanged={() => void queryClient.invalidateQueries({ queryKey: ["partner"] })}
       />
     </>
   );
