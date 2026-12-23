@@ -13,7 +13,7 @@ export default {
         // from the palette the pages already use (primary-600, red-600, slate).
         background: "#ffffff",
         input: "#e2e8f0",
-        // SeatPass teal (matches the mobile app). primary is the darker #0F766E
+        // LuwasGo teal (matches the mobile app). primary is the darker #0F766E
         // so white text on it passes WCAG AA (5.47:1); #0D9488 is only 3.74.
         ring: "#0d9488",
         // hover: a darker solid shade. A translucent hover (bg-*/90) lightens

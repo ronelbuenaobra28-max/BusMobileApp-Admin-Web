@@ -1,4 +1,4 @@
-# SeatPass Admin — UI design notes
+# LuwasGo Admin — UI design notes
 
 Read this before changing the admin's look. The mobile app has its own notes
 in `mobile/docs/UI_DESIGN_NOTES.md` (same brand, same contrast rules).
@@ -8,7 +8,7 @@ Last update: 2026-10-22. The pages were checked rendered at 1440×900 and
 
 ## Rules
 
-- **Brand.** The brand is SeatPass teal (Tailwind `primary` = `#0F766E`;
+- **Brand.** The brand is LuwasGo teal (Tailwind `primary` = `#0F766E`;
   `primary-50…950` is the teal scale). White text on `primary` is 5.47:1.
   `primary-600` `#0D9488` is for fills and icons, not text. The logo is
   `public/seatpass-mark.png`.
@@ -61,7 +61,7 @@ Bus company staff (role `operator`) sign in on the same `/login` and land on
 - **Pages** live in `src/pages/partner/` and use `usePartner*` hooks from
   `src/lib/partner-hooks.ts`. They are view-only.
 - **Money wording.** "Ticket sales (your kita)" is fares only. The ₱5
-  SeatPass fee is shown separately as paid by passengers on top. Refunds sit
+  LuwasGo fee is shown separately as paid by passengers on top. Refunds sit
   apart and are never subtracted from ticket sales. Formatters are in
   `src/lib/format.ts` (`peso`, `dateTime`, Manila dates).
 - **Widgets.** `StatTile` and `LoadBar` (`src/components/partner/widgets.tsx`).
@@ -71,7 +71,7 @@ Bus company staff (role `operator`) sign in on the same `/login` and land on
 
 ## Earnings (2026-10-23)
 
-`/earnings` (Finance) is SeatPass's own income: the booking fee per paid
+`/earnings` (Finance) is LuwasGo's own income: the booking fee per paid
 reservation, beside "Collected from passengers" and "Fares owed to bus
 companies", with a per-company table and CSV. The dashboard's old "Revenue"
 tile was everything passengers paid, so it now reads "Collected from

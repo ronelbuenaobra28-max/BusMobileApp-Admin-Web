@@ -35,7 +35,7 @@ function LoadingScreen() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4" role="status">
       <img src="/seatpass-mark.png" alt="" className="h-12 w-12 rounded-xl animate-pulse motion-reduce:animate-none" />
-      <p className="text-sm text-slate-600">Loading SeatPass…</p>
+      <p className="text-sm text-slate-600">Loading LuwasGo…</p>
     </div>
   );
 }

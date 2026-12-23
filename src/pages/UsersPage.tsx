@@ -84,7 +84,7 @@ export default function UsersPage() {
       header={
         <PageHeader
           title="Users"
-          description="Manage and monitor registered BusMobileApp user accounts."
+          description="Manage and monitor registered LuwasGo user accounts."
         />
       }
       filters={

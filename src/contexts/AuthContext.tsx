@@ -136,7 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(null);
         setLoginCode(null);
         setMfa(null);
-        setNotice("SeatPass couldn't load your account right now. Please try again in a moment.");
+        setNotice("LuwasGo couldn't load your account right now. Please try again in a moment.");
         return;
       }
       const data = (await response.json()) as {

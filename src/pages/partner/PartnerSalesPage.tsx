@@ -33,7 +33,7 @@ export default function PartnerSalesPage() {
 
   const exportCsv = () => {
     if (!data) return;
-    const company = (me?.operator_name ?? "seatpass").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const company = (me?.operator_name ?? "luwasgo").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     downloadCsv(
       `${company}-sales-${data.date_from}-to-${data.date_to}.csv`,
       [
@@ -41,7 +41,7 @@ export default function PartnerSalesPage() {
         "Paid transactions",
         "Seats",
         "Collected from passengers (PHP)",
-        "SeatPass booking fees (PHP)",
+        "LuwasGo booking fees (PHP)",
         "Ticket sales (PHP)",
         "Refunded payments",
         "Refunded amount (PHP)",
@@ -75,7 +75,7 @@ export default function PartnerSalesPage() {
     <div className="h-full space-y-6 overflow-y-auto pb-2">
       <PageHeader
         title="Sales"
-        description="Your ticket sales (kita) from SeatPass online bookings"
+        description="Your ticket sales (kita) from LuwasGo online bookings"
         action={
           <Button variant="outline" className="bg-white" onClick={exportCsv} disabled={!data || data.rows.length === 0}>
             <Download className="mr-2 h-4 w-4" /> Export CSV
@@ -108,7 +108,7 @@ export default function PartnerSalesPage() {
         />
         <StatTile
           index={2}
-          label="SeatPass booking fees"
+          label="LuwasGo booking fees"
           value={peso(totals?.seatpass_fees ?? 0)}
           note="Paid by passengers on top of your fares"
           icon={BarChart3}
@@ -129,7 +129,7 @@ export default function PartnerSalesPage() {
       <div className="flex items-start gap-3 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3 text-sm text-slate-700">
         <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary-700" />
         <p>
-          Passengers pay your fare plus a {peso(5)} SeatPass booking fee for each seat (bookings before the change
+          Passengers pay your fare plus a {peso(5)} LuwasGo booking fee for each seat (bookings before the change
           paid {peso(5)} per reservation). Your ticket sales are the fares only. Refunds are payments returned because no ticket was issued, so they were never part of your
           ticket sales. Dates follow Philippine time.
         </p>
@@ -199,7 +199,7 @@ export default function PartnerSalesPage() {
                   <th className="px-4 py-3 text-right">Transactions</th>
                   <th className="px-4 py-3 text-right">Seats</th>
                   <th className="px-4 py-3 text-right">Collected</th>
-                  <th className="px-4 py-3 text-right">SeatPass fees</th>
+                  <th className="px-4 py-3 text-right">LuwasGo fees</th>
                   <th className="px-4 py-3 text-right">Ticket sales</th>
                   <th className="px-4 py-3 text-right">Refunded</th>
                 </tr>

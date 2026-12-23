@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const FRIENDLY_NAME = "SeatPass Admin";
+const FRIENDLY_NAME = "LuwasGo Admin";
 
 interface Setup {
   qrCode: string;
@@ -34,7 +34,7 @@ async function enrollTotp() {
   throw lastError;
 }
 
-/** Second sign-in step for SeatPass staff: a 6-digit code from an
+/** Second sign-in step for LuwasGo staff: a 6-digit code from an
  *  authenticator app (Supabase MFA, TOTP). Sets the app up first if this
  *  account has no authenticator yet. */
 export function TwoFactorStep({ enrolled }: { enrolled: boolean }) {
@@ -163,8 +163,8 @@ export function TwoFactorStep({ enrolled }: { enrolled: boolean }) {
       </h1>
       <p className="mt-1.5 text-sm text-slate-600">
         {mode === "setup"
-          ? "SeatPass staff accounts need a code from an authenticator app each time they sign in. This takes about a minute."
-          : "Open your authenticator app and enter the 6-digit code shown for SeatPass."}
+          ? "LuwasGo staff accounts need a code from an authenticator app each time they sign in. This takes about a minute."
+          : "Open your authenticator app and enter the 6-digit code shown for LuwasGo."}
       </p>
 
       <div className="mt-8">
@@ -201,7 +201,7 @@ export function TwoFactorStep({ enrolled }: { enrolled: boolean }) {
                   <>
                     <img
                       src={setup.qrCode}
-                      alt="QR code for adding SeatPass to your authenticator app"
+                      alt="QR code for adding LuwasGo to your authenticator app"
                       className="h-44 w-44 rounded-lg border border-slate-200 bg-white p-2"
                     />
                     <div>
@@ -223,7 +223,7 @@ export function TwoFactorStep({ enrolled }: { enrolled: boolean }) {
             <li className="flex gap-3">
               <StepNumber n={3} />
               <div className="min-w-0 flex-1 space-y-3">
-                <p>Enter the 6-digit code the app shows for SeatPass.</p>
+                <p>Enter the 6-digit code the app shows for LuwasGo.</p>
                 {codeForm}
               </div>
             </li>
@@ -233,7 +233,7 @@ export function TwoFactorStep({ enrolled }: { enrolled: boolean }) {
         ) : (
           <>
             {codeForm}
-            <p className="mt-4 text-sm text-slate-500">Lost your phone? Ask a SeatPass admin to reset your two-factor.</p>
+            <p className="mt-4 text-sm text-slate-500">Lost your phone? Ask a LuwasGo admin to reset your two-factor.</p>
           </>
         )}
       </div>

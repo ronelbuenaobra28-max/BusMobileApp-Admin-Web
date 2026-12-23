@@ -65,7 +65,7 @@ describe("two-factor sign-in step", () => {
     expect(screen.getByText("JBSW Y3DP EHPK 3PXP")).toBeInTheDocument();
     expect(mfa.unenroll).toHaveBeenCalledWith({ factorId: "old" });
     expect(mfa.enroll).toHaveBeenCalledTimes(1);
-    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: "totp", friendlyName: "SeatPass Admin" });
+    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: "totp", friendlyName: "LuwasGo Admin" });
 
     fireEvent.change(screen.getByLabelText("6-digit code"), { target: { value: "12a34 56" } });
     expect(screen.getByLabelText("6-digit code")).toHaveValue("123456");
@@ -89,7 +89,7 @@ describe("two-factor sign-in step", () => {
 
     expect(await screen.findByAltText(/QR code/)).toBeInTheDocument();
     expect(mfa.enroll).toHaveBeenCalledTimes(2);
-    expect(mfa.enroll.mock.calls[1][0].friendlyName).toMatch(/^SeatPass Admin \w+/);
+    expect(mfa.enroll.mock.calls[1][0].friendlyName).toMatch(/^LuwasGo Admin \w+/);
   });
 
   it("explains a wrong code and clears the box", async () => {
@@ -112,7 +112,7 @@ describe("two-factor sign-in step", () => {
 
     expect(screen.getByText("Enter the code from your authenticator app")).toBeInTheDocument();
     const input = await screen.findByLabelText("6-digit code");
-    expect(screen.getByText(/Lost your phone\? Ask a SeatPass admin/)).toBeInTheDocument();
+    expect(screen.getByText(/Lost your phone\? Ask a LuwasGo admin/)).toBeInTheDocument();
     expect(mfa.enroll).not.toHaveBeenCalled();
 
     fireEvent.change(input, { target: { value: "111111" } });

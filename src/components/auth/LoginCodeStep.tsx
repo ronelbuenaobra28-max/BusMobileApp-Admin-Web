@@ -13,7 +13,7 @@ interface CodeSent {
   resend_after_seconds?: number;
 }
 
-/** Second sign-in step: the 6-digit code SeatPass emails after the password.
+/** Second sign-in step: the 6-digit code LuwasGo emails after the password.
  *  Uses the same backend endpoints as the mobile app. */
 export function LoginCodeStep({ emailHint }: { emailHint: string | null }) {
   const { refreshProfile, logout } = useAuth();

@@ -149,13 +149,13 @@ describe("role-based routing", () => {
   it("signs out passenger accounts with a clear message", async () => {
     profile = asProfile("passenger");
     await renderRoutes("/");
-    expect(await screen.findByText(/This account is for the SeatPass mobile app/)).toBeInTheDocument();
+    expect(await screen.findByText(/This account is for the LuwasGo mobile app/)).toBeInTheDocument();
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
   });
 });
 
 describe("Partner sales page", () => {
-  it("shows ticket sales separately from the SeatPass fee", async () => {
+  it("shows ticket sales separately from the LuwasGo fee", async () => {
     const { default: PartnerSalesPage } = await import("@/pages/partner/PartnerSalesPage");
     render(
       <MemoryRouter>
@@ -166,20 +166,20 @@ describe("Partner sales page", () => {
     // Tile and table total both show the fares, not what passengers paid.
     expect(screen.getAllByText("₱2,250.00").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("₱2,260.00").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/SeatPass booking fee for each seat/)).toBeInTheDocument();
+    expect(screen.getByText(/LuwasGo booking fee for each seat/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Export CSV/ })).toBeEnabled();
   });
 });
 
 describe("Admin earnings page", () => {
-  it("shows SeatPass's fee apart from the fares owed to companies", async () => {
+  it("shows LuwasGo's fee apart from the fares owed to companies", async () => {
     const { default: EarningsPage } = await import("@/pages/EarningsPage");
     render(
       <MemoryRouter>
         <EarningsPage />
       </MemoryRouter>,
     );
-    expect(screen.getAllByText("SeatPass earnings").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("LuwasGo earnings").length).toBeGreaterThanOrEqual(2);
     // Tile and table total.
     expect(screen.getAllByText("₱20.00").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/per seat · 4 paid reservations/)).toBeInTheDocument();
@@ -197,7 +197,7 @@ describe("Operator staff card", () => {
       first_name: "Vic",
       last_name: "Staff",
       created_at: "2026-10-23T00:00:00Z",
-      temporary_password: "SeatPass-abc123XYZ",
+      temporary_password: "LuwasGo-abc123XYZ",
     });
     const { OperatorStaffCard } = await import("@/components/operators/OperatorStaffCard");
     render(<OperatorStaffCard operatorId="op1" operatorName="Victory Liner" />);
@@ -212,9 +212,9 @@ describe("Operator staff card", () => {
     await waitFor(() =>
       expect(createStaff).toHaveBeenCalledWith({ first_name: "Vic", last_name: "Staff", email: "ops@victory.ph" }),
     );
-    expect(await screen.findByText("SeatPass-abc123XYZ")).toBeInTheDocument();
+    expect(await screen.findByText("LuwasGo-abc123XYZ")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(screen.queryByText("SeatPass-abc123XYZ")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("LuwasGo-abc123XYZ")).not.toBeInTheDocument());
   });
 
   it("asks before removing a staff account", async () => {

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const PREFERS_REDUCED_MOTION =
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** SeatPass's own money: the booking fee on each paid seat, kept apart
+/** LuwasGo's own money: the booking fee on each paid seat, kept apart
  *  from the fares that belong to the bus companies. */
 export default function EarningsPage() {
   const rangeState = useSalesRange();
@@ -36,14 +36,14 @@ export default function EarningsPage() {
     if (!data) return;
     const money = (n: number) => n.toFixed(2);
     downloadCsv(
-      `seatpass-earnings-${data.date_from}-to-${data.date_to}.csv`,
+      `luwasgo-earnings-${data.date_from}-to-${data.date_to}.csv`,
       [
         "Company",
         "Paid transactions",
         "Seats",
         "Collected from passengers (PHP)",
         "Fares owed to company (PHP)",
-        "SeatPass earnings (PHP)",
+        "LuwasGo earnings (PHP)",
         "Refunded payments",
         "Refunded amount (PHP)",
       ],
@@ -76,7 +76,7 @@ export default function EarningsPage() {
     <div className="h-full space-y-6 overflow-y-auto pb-2">
       <PageHeader
         title="Earnings"
-        description="SeatPass's own income from booking fees, apart from the fares that go to bus companies"
+        description="LuwasGo's own income from booking fees, apart from the fares that go to bus companies"
         action={
           <Button
             variant="outline"
@@ -96,7 +96,7 @@ export default function EarningsPage() {
       <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4", isFetching && !isLoading && "opacity-70")}>
         <StatTile
           index={0}
-          label="SeatPass earnings"
+          label="LuwasGo earnings"
           value={peso(totals?.seatpass_earnings ?? 0)}
           note={`${peso(fee)} per seat · ${count(totals?.transactions ?? 0)} paid reservations`}
           icon={PiggyBank}
@@ -135,15 +135,15 @@ export default function EarningsPage() {
       <div className="flex items-start gap-3 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3 text-sm text-slate-700">
         <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary-700" />
         <p>
-          Passengers pay the fares plus a {peso(fee)} SeatPass booking fee for each seat (reservations paid before the
-          per-seat fee were charged {peso(5)} once). The fares belong to the bus company and the fee is SeatPass's. These figures are before the payment provider's charges. Refunds are
+          Passengers pay the fares plus a {peso(fee)} LuwasGo booking fee for each seat (reservations paid before the
+          per-seat fee were charged {peso(5)} once). The fares belong to the bus company and the fee is LuwasGo's. These figures are before the payment provider's charges. Refunds are
           not counted in either share. Dates follow Philippine time.
         </p>
       </div>
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold text-slate-900">SeatPass earnings by {group}</CardTitle>
+          <CardTitle className="text-base font-semibold text-slate-900">LuwasGo earnings by {group}</CardTitle>
           <p className="text-xs text-slate-500">
             {dayLabel(range.from, true)} – {dayLabel(range.to, true)}
           </p>
@@ -176,7 +176,7 @@ export default function EarningsPage() {
                   <Tooltip
                     cursor={{ fill: "rgba(13, 148, 136, 0.06)" }}
                     labelFormatter={(p: string) => periodLabel(p)}
-                    formatter={(v: number) => [peso(v), "SeatPass earnings"]}
+                    formatter={(v: number) => [peso(v), "LuwasGo earnings"]}
                     contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0" }}
                   />
                   <Bar
@@ -197,7 +197,7 @@ export default function EarningsPage() {
         <Card className="overflow-hidden">
           <CardHeader className="pb-0">
             <CardTitle className="text-base font-semibold text-slate-900">By bus company</CardTitle>
-            <p className="text-xs text-slate-500">What each company sold, what it is owed, and what SeatPass earned</p>
+            <p className="text-xs text-slate-500">What each company sold, what it is owed, and what LuwasGo earned</p>
           </CardHeader>
           <div className="overflow-x-auto p-4">
             <table className="data-table w-full text-sm">
@@ -208,7 +208,7 @@ export default function EarningsPage() {
                   <th className="px-4 py-3 text-right">Seats</th>
                   <th className="px-4 py-3 text-right">Collected</th>
                   <th className="px-4 py-3 text-right">Fares owed</th>
-                  <th className="px-4 py-3 text-right">SeatPass earnings</th>
+                  <th className="px-4 py-3 text-right">LuwasGo earnings</th>
                   <th className="px-4 py-3 text-right">Refunded</th>
                 </tr>
               </thead>

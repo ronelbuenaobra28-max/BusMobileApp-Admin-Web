@@ -64,7 +64,7 @@ export function OperatorStaffCard({ operatorId, operatorName }: { operatorId: st
   const copyDetails = async () => {
     if (!created) return;
     const text = [
-      `SeatPass Partner Portal for ${operatorName}`,
+      `LuwasGo Partner Portal for ${operatorName}`,
       `Sign in: ${loginUrl}`,
       `Email: ${created.email}`,
       `Temporary password: ${created.temporary_password}`,

@@ -13,7 +13,7 @@ export default function PartnerFleetPage() {
 
   return (
     <div className="h-full space-y-6 overflow-y-auto pb-2">
-      <PageHeader title="Fleet" description="Your buses on SeatPass and the drivers on your trips" />
+      <PageHeader title="Fleet" description="Your buses on LuwasGo and the drivers on your trips" />
 
       {error && <ErrorState title="Couldn't load your fleet" message={error.message} onRetry={() => void refetch()} />}
 
@@ -31,7 +31,7 @@ export default function PartnerFleetPage() {
               ))}
             </div>
           ) : !data || data.buses.length === 0 ? (
-            <EmptyState title="No buses yet" description="SeatPass adds your buses for you." icon={<Bus />} />
+            <EmptyState title="No buses yet" description="LuwasGo adds your buses for you." icon={<Bus />} />
           ) : (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {data.buses.map((b) => (

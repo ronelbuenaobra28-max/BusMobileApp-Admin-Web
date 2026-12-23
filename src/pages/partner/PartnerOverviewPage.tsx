@@ -29,7 +29,7 @@ export default function PartnerOverviewPage() {
           {me?.first_name ? `Welcome back, ${me.first_name}` : "Overview"}
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          {me?.operator_name ? `${me.operator_name} on SeatPass` : "Your bookings and sales at a glance"}
+          {me?.operator_name ? `${me.operator_name} on LuwasGo` : "Your bookings and sales at a glance"}
         </p>
       </div>
 

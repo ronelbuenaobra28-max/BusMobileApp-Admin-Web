@@ -15,7 +15,7 @@ import { TwoFactorStep } from "@/components/auth/TwoFactorStep";
 const HIGHLIGHTS = [
   { icon: BarChart3, text: "Live reservations, revenue and fleet status" },
   { icon: Ticket, text: "Bus companies: your bookings and ticket sales, any time" },
-  { icon: ShieldCheck, text: "Schedules, ID reviews and payment tools for SeatPass admins" },
+  { icon: ShieldCheck, text: "Schedules, ID reviews and payment tools for LuwasGo admins" },
 ];
 
 export default function LoginPage() {
@@ -34,7 +34,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (initialized && !loading && profile && !home && !signedOutWrongRole.current) {
       signedOutWrongRole.current = true;
-      setError("This account is for the SeatPass mobile app. Sign in with a SeatPass admin or bus company account.");
+      setError("This account is for the LuwasGo mobile app. Sign in with a LuwasGo admin or bus company account.");
       void logout().finally(() => {
         signedOutWrongRole.current = false;
       });
@@ -79,7 +79,7 @@ export default function LoginPage() {
         <div className="relative flex items-center gap-3 animate-in fade-in-0 slide-in-from-top-2 duration-500 motion-reduce:animate-none">
           <img src="/seatpass-mark.png" alt="" className="h-11 w-11 rounded-xl shadow-lg" />
           <div>
-            <p className="text-lg font-semibold">SeatPass</p>
+            <p className="text-lg font-semibold">LuwasGo</p>
             <p className="text-sm text-white/90">Admin &amp; Partner Portal</p>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function LoginPage() {
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/80">© {new Date().getFullYear()} SeatPass</p>
+        <p className="relative text-sm text-white/80">© {new Date().getFullYear()} LuwasGo</p>
       </div>
 
       {/* Sign-in form. */}
@@ -106,7 +106,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <img src="/seatpass-mark.png" alt="" className="h-10 w-10 rounded-xl" />
-            <span className="text-lg font-semibold text-slate-900">SeatPass Admin</span>
+            <span className="text-lg font-semibold text-slate-900">LuwasGo Admin</span>
           </div>
           {mfa ? (
             <TwoFactorStep enrolled={mfa.enrolled} />
@@ -115,7 +115,7 @@ export default function LoginPage() {
           ) : (
           <>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h1>
-          <p className="mt-1.5 text-sm text-slate-600">Sign in with your SeatPass admin or bus company account.</p>
+          <p className="mt-1.5 text-sm text-slate-600">Sign in with your LuwasGo admin or bus company account.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             {!error && notice && (

@@ -307,7 +307,7 @@ export interface VerificationSubmission {
 
 // --------------------------------------------------------------------------
 // Partner Portal (bus company staff). Money is in PHP; "ticket sales" are the
-// fares the operator earns: what passengers paid minus SeatPass's booking fee.
+// fares the operator earns: what passengers paid minus LuwasGo's booking fee.
 // --------------------------------------------------------------------------
 export interface OperatorStaff {
   user_id: string;
@@ -429,7 +429,7 @@ export interface PartnerFleet {
   }[];
 }
 
-// Admin earnings: fares owed to bus companies vs SeatPass's booking fee.
+// Admin earnings: fares owed to bus companies vs LuwasGo's booking fee.
 export interface EarningsFigures {
   transactions: number;
   seats: number;

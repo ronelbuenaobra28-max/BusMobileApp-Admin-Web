@@ -116,7 +116,7 @@ export function useResetStaffMfa() {
 }
 
 // ---------------------------------------------------------------------------
-// Admin: SeatPass earnings across every company
+// Admin: LuwasGo earnings across every company
 // ---------------------------------------------------------------------------
 export function useAdminEarnings(range: { date_from: string; date_to: string; group: "day" | "month" }) {
   return useQuery({

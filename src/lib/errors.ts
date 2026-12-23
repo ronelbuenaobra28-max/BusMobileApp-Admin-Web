@@ -6,7 +6,7 @@
 export const SESSION_EXPIRED_EVENT = "seatpass:session-expired";
 
 export const NETWORK_ERROR_MESSAGE =
-  "Can't reach SeatPass. Check your internet connection and try again.";
+  "Can't reach LuwasGo. Check your internet connection and try again.";
 
 type ApiError = Error & { status?: number };
 
@@ -71,9 +71,9 @@ export function signInErrorMessage(err: unknown): string {
     case "invalid_credentials":
       return "Incorrect email or password. Check both and try again.";
     case "email_not_confirmed":
-      return "This email address hasn't been confirmed yet. Open the confirmation email from SeatPass first.";
+      return "This email address hasn't been confirmed yet. Open the confirmation email from LuwasGo first.";
     case "user_banned":
-      return "This account has been suspended. Contact a SeatPass admin.";
+      return "This account has been suspended. Contact a LuwasGo admin.";
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
       return "Too many sign-in attempts. Wait a few minutes and try again.";

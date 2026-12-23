@@ -51,7 +51,7 @@ export default function PartnerTripsPage() {
         <EmptyState
           className="m-4"
           title={scope === "upcoming" ? "No upcoming trips" : "No past trips yet"}
-          description="Trips are scheduled by SeatPass for your buses."
+          description="Trips are scheduled by LuwasGo for your buses."
           icon={<CalendarDays />}
         />
       ) : (

@@ -34,7 +34,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
         <img src="/seatpass-mark.png" alt="" className="h-8 w-8 rounded-lg" />
-        <span className="text-base font-semibold text-slate-900">SeatPass</span>
+        <span className="text-base font-semibold text-slate-900">LuwasGo</span>
         <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary-800 ring-1 ring-inset ring-primary-600/20">
           {badge}
         </span>
@@ -121,8 +121,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <ConfirmDialog
         open={logoutOpen}
         onOpenChange={setLogoutOpen}
-        title="Log out of SeatPass?"
-        description="You'll need to sign in again to use SeatPass on this computer."
+        title="Log out of LuwasGo?"
+        description="You'll need to sign in again to use LuwasGo on this computer."
         confirmLabel="Log out"
         variant="default"
         onConfirm={handleLogout}

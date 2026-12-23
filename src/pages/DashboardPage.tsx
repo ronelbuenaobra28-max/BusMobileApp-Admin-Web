@@ -302,7 +302,7 @@ export default function DashboardPage() {
           index={1}
           label="Collected from passengers"
           value={formatCurrency(totalRevenue)}
-          note={`Fares + SeatPass fees in ${selectedYear}`}
+          note={`Fares + LuwasGo fees in ${selectedYear}`}
           icon={Wallet}
           tone="emerald"
           loading={revenueLoading}

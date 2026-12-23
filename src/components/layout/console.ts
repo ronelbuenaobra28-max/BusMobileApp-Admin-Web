@@ -4,7 +4,7 @@ import { ADMIN_NAV, PARTNER_NAV, type NavGroup } from "./nav";
 /** What differs between the admin console and the Partner Portal shell. */
 export interface ConsoleConfig {
   nav: NavGroup[];
-  /** Chip next to the SeatPass logo. */
+  /** Chip next to the LuwasGo logo. */
   badge: string;
   /** Second line under the signed-in name (e.g. the bus company). */
   subtitle?: string;

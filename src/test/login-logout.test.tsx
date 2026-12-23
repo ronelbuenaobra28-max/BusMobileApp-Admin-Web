@@ -62,11 +62,11 @@ describe("sidebar logout", () => {
   it("asks before logging out", async () => {
     await renderSidebar();
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
-    expect(await screen.findByText("Log out of SeatPass?")).toBeInTheDocument();
+    expect(await screen.findByText("Log out of LuwasGo?")).toBeInTheDocument();
     expect(logout).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByText("Log out of SeatPass?")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Log out of LuwasGo?")).not.toBeInTheDocument());
     expect(logout).not.toHaveBeenCalled();
   });
 
@@ -98,7 +98,7 @@ describe("login page messages", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect email or password");
   });
 
-  it("says when SeatPass can't be reached", async () => {
+  it("says when LuwasGo can't be reached", async () => {
     login.mockRejectedValue({ name: "AuthRetryableFetchError", status: 0 });
     await renderLogin();
     signIn();

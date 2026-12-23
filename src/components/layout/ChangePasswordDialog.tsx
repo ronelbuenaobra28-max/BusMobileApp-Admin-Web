@@ -100,8 +100,8 @@ export function ChangePasswordDialog({
           <DialogTitle>{forced ? "Set your own password" : "Change password"}</DialogTitle>
           <DialogDescription>
             {forced
-              ? "You signed in with a temporary password from SeatPass. Choose your own to continue."
-              : "Choose a new password for signing in to SeatPass."}
+              ? "You signed in with a temporary password from LuwasGo. Choose your own to continue."
+              : "Choose a new password for signing in to LuwasGo."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
